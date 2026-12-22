@@ -3,6 +3,8 @@ import {
   ArrowUpRight,
   Calendar,
   ChevronDown,
+  Mail,
+  MapPin,
   Menu,
   MessageCircle,
   Phone,
@@ -17,7 +19,6 @@ import type {
   SiteContentBundle,
 } from '../types/cms';
 import {
-  formatInrPrice,
   pickLocalized,
   sanitizeExternalUrl,
   sortAndFilterActive,
@@ -156,9 +157,7 @@ export function PublicWebsite({
     );
   }
 
-  const urgentLabel = `${pickLocalized(content.urgentPackage.title, language)} (${
-    content.urgentPackage.priceDisplay || formatInrPrice(content.urgentPackage.priceInr)
-  })`;
+  const urgentLabel = pickLocalized(content.urgentPackage.title, language);
 
   return (
     <div className="min-h-screen bg-[#FCF7EE] text-[#2A1400] flex flex-col overflow-x-clip">
@@ -245,7 +244,7 @@ export function PublicWebsite({
               mediaById={mediaById}
               language={language}
               fallbackTitle={pickLocalized(content.settings.brandName, language)}
-              className="h-9 sm:h-11 w-full max-w-[190px] sm:max-w-[220px]"
+              className="h-9 sm:h-11 w-full max-w-[195px] sm:max-w-[260px]"
               imgClassName="h-full w-full object-contain object-left"
               priority
             />
@@ -266,7 +265,7 @@ export function PublicWebsite({
               href="#pricing"
               className="hover:text-[#79131E] transition-colors whitespace-nowrap shrink-0"
             >
-              {isHi ? 'शुल्क एवं पैकेज' : 'Packages'}
+              {isHi ? 'पैकेज' : 'Packages'}
             </a>
             <a
               href="#how-it-works"
@@ -318,7 +317,7 @@ export function PublicWebsite({
               {isHi ? 'परामर्श विषय' : 'Consultations'}
             </a>
             <a href="#pricing" onClick={() => setMobileMenuOpen(false)}>
-              {isHi ? 'शुल्क एवं पैकेज' : 'Packages'}
+              {isHi ? 'पैकेज' : 'Packages'}
             </a>
             <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)}>
               {isHi ? 'प्रक्रिया' : 'How it works'}
@@ -626,29 +625,19 @@ export function PublicWebsite({
                           </div>
                         </div>
 
-                        <div className="space-y-3 pt-2 border-t border-[#F0E3CC]">
+                        <div className="pt-3 border-t border-[#F0E3CC] flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-2 text-xs text-[#6D5540]">
                             <span>{pickLocalized(pkg.durationLabel, language)}</span>
                             <span aria-hidden="true">·</span>
                             <span>{pickLocalized(pkg.modeLabel, language)}</span>
                           </div>
-                          <div className="flex items-center justify-between gap-3">
-                            <strong className="font-display text-2xl font-bold text-[#2A1400] tabular-nums">
-                              {pkg.priceDisplay || formatInrPrice(pkg.priceInr)}
-                            </strong>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                openInquiryModal(
-                                  '',
-                                  `${title} (${pkg.priceDisplay || formatInrPrice(pkg.priceInr)})`
-                                )
-                              }
-                              className="rounded-full bg-[#79131E] hover:bg-[#5E0D16] px-4 py-2 text-xs font-semibold text-[#FCF7EE] transition-colors whitespace-nowrap shrink-0"
-                            >
-                              {pickLocalized(pkg.ctaText, language)}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal('', title)}
+                            className="rounded-full bg-[#79131E] hover:bg-[#5E0D16] px-4 py-2 text-xs font-semibold text-[#FCF7EE] transition-colors whitespace-nowrap shrink-0"
+                          >
+                            {pickLocalized(pkg.ctaText, language)}
+                          </button>
                         </div>
                       </div>
                     </article>
@@ -700,29 +689,19 @@ export function PublicWebsite({
                           </div>
                         </div>
 
-                        <div className="space-y-3 pt-4 border-t border-[#F0E3CC]">
+                        <div className="pt-4 border-t border-[#F0E3CC] flex flex-wrap items-center justify-between gap-4">
                           <div className="flex items-center gap-2 text-xs text-[#6D5540]">
                             <span>{pickLocalized(pkg.durationLabel, language)}</span>
                             <span aria-hidden="true">·</span>
                             <span>{pickLocalized(pkg.modeLabel, language)}</span>
                           </div>
-                          <div className="flex items-center justify-between gap-4">
-                            <strong className="font-display text-3xl font-bold text-[#2A1400] tabular-nums">
-                              {pkg.priceDisplay || formatInrPrice(pkg.priceInr)}
-                            </strong>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                openInquiryModal(
-                                  '',
-                                  `${title} (${pkg.priceDisplay || formatInrPrice(pkg.priceInr)})`
-                                )
-                              }
-                              className="rounded-full bg-[#79131E] hover:bg-[#5E0D16] px-6 py-2.5 text-xs font-semibold text-[#FCF7EE] transition-colors whitespace-nowrap shrink-0"
-                            >
-                              {pickLocalized(pkg.ctaText, language)}
-                            </button>
-                          </div>
+                          <button
+                            type="button"
+                            onClick={() => openInquiryModal('', title)}
+                            className="rounded-full bg-[#79131E] hover:bg-[#5E0D16] px-6 py-2.5 text-xs font-semibold text-[#FCF7EE] transition-colors whitespace-nowrap shrink-0"
+                          >
+                            {pickLocalized(pkg.ctaText, language)}
+                          </button>
                         </div>
                       </div>
                     </article>
@@ -746,10 +725,6 @@ export function PublicWebsite({
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-4 shrink-0">
-                  <strong className="font-display text-3xl sm:text-4xl font-bold tabular-nums">
-                    {content.urgentPackage.priceDisplay ||
-                      formatInrPrice(content.urgentPackage.priceInr)}
-                  </strong>
                   <button
                     type="button"
                     onClick={() => openInquiryModal('', urgentLabel)}
@@ -1220,28 +1195,58 @@ export function PublicWebsite({
               mediaById={mediaById}
               language={language}
               fallbackTitle={pickLocalized(content.settings.brandName, language)}
-              className="h-11 w-52"
+              className="h-11 w-full max-w-[260px]"
               imgClassName="h-full w-full object-contain object-left"
             />
             <p className="text-sm text-[#5C4735] max-w-xs">
               {pickLocalized(content.footer.tagline, language)}
             </p>
-            <div className="flex items-center gap-3 text-xs font-medium text-[#79131E]">
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <a
                 href={`tel:${content.footer.phoneNumber.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-1.5 hover:underline"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#79131E] hover:bg-[#5E0D16] px-4 py-2 text-xs font-semibold text-[#FCF7EE] transition-colors"
               >
                 <Phone className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>{content.footer.phoneNumber}</span>
               </a>
-              <span aria-hidden="true">·</span>
+              <a
+                href={`https://wa.me/${content.footer.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
+                  'Namaste Manish Astrology, I would like to inquire about a consultation.'
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-full bg-[#1E7A4C] hover:bg-[#17613C] px-4 py-2 text-xs font-semibold text-white transition-colors"
+              >
+                <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+            <div className="space-y-1.5 text-xs font-medium text-[#5C4735]">
+              <a
+                href={`mailto:${content.footer.contactEmail || content.settings.adminNotifyEmail}`}
+                className="flex items-center gap-1.5 text-[#79131E] hover:underline"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>{content.footer.contactEmail || content.settings.adminNotifyEmail}</span>
+              </a>
+              <div className="flex items-start gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-[#79131E] mt-0.5 shrink-0" aria-hidden="true" />
+                <span>
+                  {content.footer.address
+                    ? pickLocalized(content.footer.address, language)
+                    : isHi
+                      ? 'सीकर, राजस्थान, 332001'
+                      : 'Sikar, Rajasthan, 332001'}
+                </span>
+              </div>
               <a
                 href={sanitizeExternalUrl(content.footer.instagramUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:underline"
+                className="inline-flex items-center gap-1.5 text-[#79131E] hover:underline"
               >
-                Instagram
+                <span>Instagram</span>
+                <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
               </a>
             </div>
           </div>
@@ -1254,7 +1259,7 @@ export function PublicWebsite({
               {isHi ? 'परामर्श विषय' : 'Consultations'}
             </a>
             <a href="#pricing" className="block hover:text-[#79131E]">
-              {isHi ? 'शुल्क एवं पैकेज' : 'Pricing'}
+              {isHi ? 'पैकेज' : 'Packages'}
             </a>
             <a href="#how-it-works" className="block hover:text-[#79131E]">
               {isHi ? 'प्रक्रिया' : 'How it works'}
@@ -1298,6 +1303,30 @@ export function PublicWebsite({
         </div>
       </footer>
 
+      {/* Floating WhatsApp & Call Quick Actions */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5">
+        <a
+          href={`tel:${content.footer.phoneNumber.replace(/\s+/g, '')}`}
+          aria-label={isHi ? `कॉल करें ${content.footer.phoneNumber}` : `Call ${content.footer.phoneNumber}`}
+          title={isHi ? `कॉल करें ${content.footer.phoneNumber}` : `Call ${content.footer.phoneNumber}`}
+          className="w-12 h-12 rounded-full bg-[#79131E] hover:bg-[#5E0D16] text-[#FCF7EE] shadow-lg border border-[#D4B46A]/60 flex items-center justify-center transition-transform hover:scale-105"
+        >
+          <Phone className="w-5 h-5" aria-hidden="true" />
+        </a>
+        <a
+          href={`https://wa.me/${content.footer.whatsappNumber.replace(/\D/g, '')}?text=${encodeURIComponent(
+            'Namaste Manish Astrology, I would like to inquire about a consultation.'
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={isHi ? 'WhatsApp पर संपर्क करें' : 'Chat on WhatsApp'}
+          title={isHi ? 'WhatsApp पर संपर्क करें' : 'Chat on WhatsApp'}
+          className="w-12 h-12 rounded-full bg-[#1E7A4C] hover:bg-[#17613C] text-white shadow-lg border border-white/40 flex items-center justify-center transition-transform hover:scale-105"
+        >
+          <MessageCircle className="w-5 h-5" aria-hidden="true" />
+        </a>
+      </div>
+
       {/* Consultation Inquiry Modal (3-step wizard) */}
       <InquiryModal
         isOpen={modalOpen}
@@ -1306,6 +1335,9 @@ export function PublicWebsite({
         services={activeServices}
         packages={activePackages}
         urgentPackageTitle={urgentLabel}
+        contactPhone={content.footer.phoneNumber}
+        whatsappNumber={content.footer.whatsappNumber}
+        contactEmail={content.footer.contactEmail || content.settings.adminNotifyEmail}
         initialTopic={modalTopic}
         initialFormat={modalFormat}
       />

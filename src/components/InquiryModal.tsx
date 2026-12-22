@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, CheckCircle2, Lock, X } from 'lucide-react';
+import { ArrowUpRight, CheckCircle2, Lock, Mail, MessageCircle, Phone, X } from 'lucide-react';
 import type { InquiryPayload, Language, PackageItem, ServiceItem } from '../types/cms';
 import { pickLocalized, validateInquiryPayload } from '../utils/cmsValidation';
 
@@ -10,6 +10,9 @@ interface InquiryModalProps {
   services: ServiceItem[];
   packages: PackageItem[];
   urgentPackageTitle: string;
+  contactPhone: string;
+  whatsappNumber: string;
+  contactEmail: string;
   initialTopic?: string;
   initialFormat?: string;
 }
@@ -27,6 +30,9 @@ export function InquiryModal({
   services,
   packages,
   urgentPackageTitle,
+  contactPhone,
+  whatsappNumber,
+  contactEmail,
   initialTopic = '',
   initialFormat = '',
 }: InquiryModalProps) {
@@ -74,7 +80,7 @@ export function InquiryModal({
   const isHi = language === 'hi';
   const topicOptions = services.map((s) => pickLocalized(s.title, language));
   const formatOptions = [
-    ...packages.map((p) => `${pickLocalized(p.title, language)} (${p.priceDisplay})`),
+    ...packages.map((p) => pickLocalized(p.title, language)),
     urgentPackageTitle,
   ];
 
@@ -125,6 +131,33 @@ export function InquiryModal({
     }
   };
 
+  const cleanPhoneHref = `tel:${contactPhone.replace(/\s+/g, '')}`;
+  const cleanWaDigits = whatsappNumber.replace(/\D/g, '');
+  const buildFormattedSummary = () =>
+    [
+      `Name: ${form.fullName}`,
+      `Email: ${form.email}`,
+      `Phone: ${form.phone}`,
+      `WhatsApp: ${form.whatsapp}`,
+      `Date of Birth: ${form.dateOfBirth}`,
+      `Time of Birth: ${form.approximateBirthTime ? 'Approximate' : form.timeOfBirth}`,
+      `Place of Birth: ${form.placeOfBirth}`,
+      `Topic: ${form.consultationTopic}`,
+      `Preferred Format: ${form.preferredFormat}`,
+      `Preferred Date & Time: ${form.preferredDate} (${form.preferredTime})`,
+      `Question: ${form.detailedQuestion}`,
+    ].join('\n');
+
+  const whatsappQuickHref = `https://wa.me/${cleanWaDigits}?text=${encodeURIComponent(
+    form.fullName
+      ? `Namaste Manish Astrology, I would like to book a consultation.\n\n${buildFormattedSummary()}`
+      : 'Namaste Manish Astrology, I would like to inquire about a consultation.'
+  )}`;
+
+  const mailtoFallbackHref = `mailto:${contactEmail}?subject=${encodeURIComponent(
+    `Consultation Inquiry from ${form.fullName || 'Website Visitor'}`
+  )}&body=${encodeURIComponent(buildFormattedSummary())}`;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setServerError(null);
@@ -136,24 +169,44 @@ export function InquiryModal({
     }
 
     setSubmitting(true);
+    const refId = `MA-${Date.now().toString(36).toUpperCase().slice(-6)}`;
     try {
-      const res = await fetch('/api/inquiries', {
+      const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(contactEmail)}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, language }),
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          _subject: `New Consultation Inquiry from ${form.fullName.trim()} (${refId})`,
+          _replyto: form.email.trim(),
+          _template: 'table',
+          _captcha: 'false',
+          reference_id: refId,
+          full_name: form.fullName.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          whatsapp: form.whatsapp.trim(),
+          date_of_birth: form.dateOfBirth,
+          time_of_birth: form.approximateBirthTime ? 'Approximate' : form.timeOfBirth,
+          place_of_birth: form.placeOfBirth.trim(),
+          consultation_topic: form.consultationTopic,
+          preferred_format: form.preferredFormat,
+          preferred_date: form.preferredDate,
+          preferred_time: form.preferredTime,
+          detailed_question: form.detailedQuestion.trim(),
+          language: language === 'hi' ? 'Hindi' : 'English',
+        }),
       });
-      const data = await res.json();
       if (!res.ok) {
-        setServerError(data.error || 'Could not submit inquiry.');
-        if (data.errors) setFieldErrors(data.errors);
-      } else {
-        setSubmittedId(data.inquiryId);
+        throw new Error('Email service returned an error');
       }
+      setSubmittedId(refId);
     } catch {
       setServerError(
         isHi
-          ? 'नेटवर्क त्रुटि हुई। कृपया पुनः प्रयास करें।'
-          : 'Network error while submitting. Please try again.'
+          ? 'सीधे ईमेल भेजने में समस्या आई। कृपया नीचे दिए गए Email, WhatsApp या Call बटन से तुरंत अपनी पूछताछ भेजें।'
+          : 'Could not send automatically right now. Please use the Email, WhatsApp, or Call button below to send your inquiry directly.'
       );
     } finally {
       setSubmitting(false);
@@ -191,20 +244,38 @@ export function InquiryModal({
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h3 className="font-display text-3xl text-[#111629]">
-              {isHi ? 'आपकी पूछताछ प्राप्त हो गई है' : 'Your Inquiry Has Been Received'}
+              {isHi ? 'आपकी पूछताछ भेज दी गई है' : 'Your Inquiry Has Been Sent'}
             </h3>
             <p className="text-sm font-medium text-[#79131E] tabular-nums">
               {isHi ? `संदर्भ संख्या: ${submittedId}` : `Reference ID: ${submittedId}`}
             </p>
             <p className="text-[#5C4735] max-w-md mx-auto text-sm leading-relaxed">
               {isHi
-                ? 'महत्वपूर्ण: पूछताछ भेजने से अपॉइंटमेंट स्वतः कन्फर्म नहीं होता है। हमारी टीम आपके विवरण की समीक्षा करके उपलब्धता, माध्यम और समय की पुष्टि हेतु आपसे संपर्क करेगी।'
-                : 'Important: Submitting this inquiry does not automatically confirm an appointment. Our team will review your details and contact you to confirm availability, format, and slot timing.'}
+                ? `आपकी पूछताछ ${contactEmail} पर भेज दी गई है। महत्वपूर्ण: इससे अपॉइंटमेंट स्वतः कन्फर्म नहीं होता; हमारी टीम उपलब्धता और समय की पुष्टि हेतु आपसे संपर्क करेगी।`
+                : `Your inquiry has been sent to ${contactEmail}. Important: Submitting this inquiry does not automatically confirm an appointment; our team will contact you to confirm availability and slot timing.`}
             </p>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <a
+                href={whatsappQuickHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1E7A4C] hover:bg-[#17613C] px-5 py-2.5 text-sm font-semibold text-white transition-colors"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{isHi ? 'WhatsApp पर भेजें' : 'WhatsApp Now'}</span>
+              </a>
+              <a
+                href={cleanPhoneHref}
+                className="inline-flex items-center gap-2 rounded-full border border-[#79131E] px-5 py-2.5 text-sm font-semibold text-[#79131E] hover:bg-[#79131E]/5 transition-colors"
+              >
+                <Phone className="w-4 h-4" />
+                <span>{contactPhone}</span>
+              </a>
+            </div>
             <button
               type="button"
               onClick={onClose}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#79131E] px-6 py-3 text-sm font-semibold text-[#FCF7EE] hover:bg-[#5E0D16] transition-colors"
+              className="mt-2 inline-flex items-center gap-2 rounded-full bg-[#79131E] px-6 py-2.5 text-sm font-semibold text-[#FCF7EE] hover:bg-[#5E0D16] transition-colors"
             >
               {isHi ? 'वेबसाइट पर लौटें' : 'Return to Website'}
             </button>
@@ -596,8 +667,33 @@ export function InquiryModal({
             </div>
 
             {serverError && (
-              <div className="rounded-lg bg-[#79131E]/10 border border-[#79131E]/30 px-4 py-2.5 text-xs font-medium text-[#79131E]">
-                {serverError}
+              <div className="rounded-lg bg-[#79131E]/10 border border-[#79131E]/30 px-4 py-3 space-y-2.5 text-xs font-medium text-[#79131E]">
+                <p>{serverError}</p>
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={mailtoFallbackHref}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#79131E] px-3.5 py-1.5 text-white hover:bg-[#5E0D16]"
+                  >
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>{isHi ? 'Email से भेजें' : 'Send via Email'}</span>
+                  </a>
+                  <a
+                    href={whatsappQuickHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-[#1E7A4C] px-3.5 py-1.5 text-white hover:bg-[#17613C]"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <a
+                    href={cleanPhoneHref}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#79131E] px-3.5 py-1.5 text-[#79131E] hover:bg-[#79131E]/5"
+                  >
+                    <Phone className="w-3.5 h-3.5" />
+                    <span>{contactPhone}</span>
+                  </a>
+                </div>
               </div>
             )}
 
@@ -646,12 +742,30 @@ export function InquiryModal({
                   </button>
                 )}
               </div>
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+                <a
+                  href={whatsappQuickHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1E7A4C]/10 border border-[#1E7A4C]/30 px-3.5 py-1.5 text-xs font-semibold text-[#165E3A] hover:bg-[#1E7A4C]/15 transition-colors"
+                >
+                  <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isHi ? 'WhatsApp करें' : 'WhatsApp'}</span>
+                </a>
+                <a
+                  href={cleanPhoneHref}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#79131E]/10 border border-[#79131E]/25 px-3.5 py-1.5 text-xs font-semibold text-[#79131E] hover:bg-[#79131E]/15 transition-colors"
+                >
+                  <Phone className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{isHi ? `कॉल करें (${contactPhone})` : `Call ${contactPhone}`}</span>
+                </a>
+              </div>
               <p className="flex items-center gap-1.5 text-[11px] text-[#7A614B]">
                 <Lock className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>
                   {isHi
-                    ? 'तीनों चरण पूरे करने के बाद ही आपका विवरण भेजा जाता है।'
-                    : 'Your details are sent only when you finish all three steps.'}
+                    ? `तीनों चरण पूरे करने के बाद आपकी पूछताछ ${contactEmail} पर भेजी जाएगी।`
+                    : `Your details are sent to ${contactEmail} when you finish all three steps.`}
                 </span>
               </p>
             </div>
